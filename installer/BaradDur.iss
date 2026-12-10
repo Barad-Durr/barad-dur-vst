@@ -2,7 +2,7 @@
 [Setup]
 AppName=Barad-Dur
 AppVersion=1.0.0
-AppPublisher=NikitaAudio
+AppPublisher=BaradDur Audio
 DefaultDirName={autopf}\Barad-Dur
 DisableProgramGroupPage=yes
 DisableDirPage=yes
