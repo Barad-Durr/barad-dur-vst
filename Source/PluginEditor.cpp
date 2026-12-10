@@ -50,7 +50,7 @@ namespace
         return ga;
     }
 
-    float spacedWidth(const juce::GlyphArrangement& ga)
+    float spacedWidth(juce::GlyphArrangement& ga)
     {
         const int n = ga.getNumGlyphs();
         if (n == 0)
@@ -72,7 +72,8 @@ namespace
 
     float measureSpaced(const juce::String& text, const juce::Font& f, float spacing)
     {
-        return spacedWidth(makeSpaced(f, text, spacing));
+        auto ga = makeSpaced(f, text, spacing);
+        return spacedWidth(ga);
     }
 
     // Letters cut into metal: light edge below, dark edge above, paint on top.
@@ -173,7 +174,7 @@ void BaradLookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y, int wid
 {
     const float cx = (float) x + (float) width * 0.5f;
     const float cy = (float) y + (float) height * 0.5f;
-    const float ringR = juce::jmin(width, height) * 0.5f - 8.0f;
+    const float ringR = (float) juce::jmin(width, height) * 0.5f - 8.0f;
     const float R = ringR / 1.5f;
 
     auto pt = [&](float r, float a) { return juce::Point<float>(cx + r * std::sin(a), cy - r * std::cos(a)); };
