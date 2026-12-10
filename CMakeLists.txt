@@ -35,9 +35,9 @@ else()
 endif()
 
 juce_add_plugin(BaradDur
-    COMPANY_NAME "NikitaAudio"
-    BUNDLE_ID com.nikitaaudio.baraddur
-    PLUGIN_MANUFACTURER_CODE Nikl
+    COMPANY_NAME "BaradDur Audio"
+    BUNDLE_ID com.baraddur.audio.baraddur
+    PLUGIN_MANUFACTURER_CODE Brdr
     PLUGIN_CODE Bdr1
     FORMATS ${BARAD_FORMATS}
     PRODUCT_NAME "Barad-Dur"
