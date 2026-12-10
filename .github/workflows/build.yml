@@ -1,0 +1,87 @@
+name: Build Barad-Dur
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: Windows
+          - os: macos-latest
+            name: Mac
+    runs-on: ${{ matrix.os }}
+    name: Build for ${{ matrix.name }}
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Configure
+        shell: bash
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DBARAD_COPY=OFF
+
+      - name: Build
+        shell: bash
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Make the Windows installer
+        if: matrix.name == 'Windows'
+        shell: bash
+        run: |
+          mkdir -p dist
+          find build -type d -name "Barad-Dur.vst3" -exec cp -R {} dist/ \;
+          find build -type f -name "Barad-Dur.exe" -exec cp {} dist/ \;
+          ls -R dist | head -50
+          choco install innosetup -y --no-progress
+          "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" installer/BaradDur.iss
+          ls
+
+      - name: Make the Mac installer
+        if: matrix.name == 'Mac'
+        shell: bash
+        run: |
+          mkdir -p dist
+          find build -type d -name "Barad-Dur.vst3" -exec cp -R {} dist/ \;
+          find build -type d -name "Barad-Dur.component" -exec cp -R {} dist/ \;
+          find build -type d -name "Barad-Dur.app" -exec cp -R {} dist/ \;
+          for b in dist/*.vst3 dist/*.component dist/*.app; do codesign --force --deep -s - "$b"; done
+          ls -R dist | head -50
+          mkdir -p pkgroot/Library/Audio/Plug-Ins/Components pkgroot/Library/Audio/Plug-Ins/VST3 pkgroot/Applications
+          cp -R dist/Barad-Dur.component pkgroot/Library/Audio/Plug-Ins/Components/
+          cp -R dist/Barad-Dur.vst3 pkgroot/Library/Audio/Plug-Ins/VST3/
+          cp -R dist/Barad-Dur.app pkgroot/Applications/
+          pkgbuild --root pkgroot --identifier com.nikitaaudio.baraddur.installer --version 1.0.0 --install-location / BaradDur-Mac-Installer.pkg
+          ls
+
+      - name: Upload Windows installer
+        if: matrix.name == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: BaradDur-Windows-Installer
+          path: BaradDur-Windows-Setup.exe
+
+      - name: Upload Mac installer
+        if: matrix.name == 'Mac'
+        uses: actions/upload-artifact@v4
+        with:
+          name: BaradDur-Mac-Installer
+          path: BaradDur-Mac-Installer.pkg
+
+      - name: Attach to release (only when a version tag is pushed)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            BaradDur-Windows-Setup.exe
+            BaradDur-Mac-Installer.pkg
+          fail_on_unmatched_files: false
