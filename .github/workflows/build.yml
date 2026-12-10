@@ -60,7 +60,7 @@ jobs:
           cp -R dist/Barad-Dur.component pkgroot/Library/Audio/Plug-Ins/Components/
           cp -R dist/Barad-Dur.vst3 pkgroot/Library/Audio/Plug-Ins/VST3/
           cp -R dist/Barad-Dur.app pkgroot/Applications/
-          pkgbuild --root pkgroot --identifier com.nikitaaudio.baraddur.installer --version 1.0.0 --install-location / BaradDur-Mac-Installer.pkg
+          pkgbuild --root pkgroot --identifier com.baraddur.audio.installer --version 1.0.0 --install-location / BaradDur-Mac-Installer.pkg
           ls
 
       - name: Upload Windows installer
